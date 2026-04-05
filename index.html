@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Flashcard Quiz App | CodeAlpha</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(255,255,255,0.95);
+            border-radius: 48px;
+            padding: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e3c72;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        /* Flashcard */
+        .flashcard {
+            background: linear-gradient(145deg, #fff, #f5f7ff);
+            border-radius: 32px;
+            padding: 50px 30px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border: 2px solid rgba(30,60,114,0.2);
+            margin-bottom: 25px;
+        }
+
+        .flashcard:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .question {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1e3c72;
+            margin-bottom: 20px;
+        }
+
+        .answer {
+            font-size: 22px;
+            color: #2a5298;
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px dashed #ddd;
+        }
+
+        .answer.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .show-answer-btn {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 60px;
+            cursor: pointer;
+            margin: 10px auto;
+            width: fit-content;
+            transition: 0.3s;
+        }
+
+        .show-answer-btn:hover {
+            transform: scale(1.02);
+        }
+
+        /* Navigation */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .nav-btn {
+            background: white;
+            border: 2px solid #1e3c72;
+            padding: 12px 20px;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #1e3c72;
+            flex: 1;
+            transition: 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #1e3c72;
+            color: white;
+        }
+
+        .counter {
+            text-align: center;
+            margin: 15px 0;
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* Add/Edit/Delete Section */
+        .card-manager {
+            background: #f0f2f5;
+            border-radius: 24px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+
+        .manager-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1e3c72;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 16px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .add-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        .edit-btn {
+            background: #ffc107;
+            color: #333;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        .current-card-indicator {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        @media (max-width: 550px) {
+            .app-container { padding: 20px; }
+            .question { font-size: 22px; }
+            .answer { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h1>📇 Flashcard Quiz</h1>
+    <div class="sub">CodeAlpha Internship • Task 1</div>
+
+    <!-- Flashcard Display -->
+    <div class="flashcard" id="flashcard">
+        <div class="question" id="questionText">Question here</div>
+        <div class="answer" id="answerText">Answer here</div>
+        <button class="show-answer-btn" id="showAnswerBtn">🔍 Show Answer</button>
+    </div>
+
+    <!-- Counter & Navigation -->
+    <div class="counter" id="counter">Card 0 / 0</div>
+    <div class="nav-buttons">
+        <button class="nav-btn" id="prevBtn">◀ Previous</button>
+        <button class="nav-btn" id="nextBtn">Next ▶</button>
+    </div>
+
+    <!-- Add / Edit / Delete Section -->
+    <div class="card-manager">
+        <div class="manager-title">✏️ Manage Flashcards</div>
+        <input type="text" id="questionInput" placeholder="Question (e.g., What is HTML?)">
+        <textarea id="answerInput" rows="2" placeholder="Answer (e.g., HyperText Markup Language)"></textarea>
+        <div class="action-buttons">
+            <button class="add-btn" id="addBtn">➕ Add New Card</button>
+            <button class="edit-btn" id="editBtn">✏️ Edit Current Card</button>
+            <button class="delete-btn" id="deleteBtn">🗑️ Delete Current Card</button>
+        </div>
+    </div>
+    <div class="current-card-indicator">💡 Click "Show Answer" to flip card</div>
+</div>
+
+<script>
+    // ==================== FLASHCARD DATA ====================
+    let flashcards = [
+        { question: "What does HTML stand for?", answer: "HyperText Markup Language" },
+        { question: "What does CSS stand for?", answer: "Cascading Style Sheets" },
+        { question: "What does JS stand for?", answer: "JavaScript" },
+        { question: "What is React?", answer: "A JavaScript library for building user interfaces" },
+        { question: "What is the difference between 'let' and 'var'?", answer: "let has block scope, var has function scope" }
+    ];
+
+    let currentIndex = 0;
+    let showAnswer = false;
+
+    // ==================== DOM Elements ====================
+    const questionText = document.getElementById('questionText');
+    const answerText = document.getElementById('answerText');
+    const showAnswerBtn = document.getElementById('showAnswerBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const counter = document.getElementById('counter');
+    const questionInput = document.getElementById('questionInput');
+    const answerInput = document.getElementById('answerInput');
+    const addBtn = document.getElementById('addBtn');
+    const editBtn = document.getElementById('editBtn');
+    const deleteBtn = document.getElementById('deleteBtn');
+
+    // ==================== Update Flashcard Display ====================
+    function updateDisplay() {
+        if (flashcards.length === 0) {
+            questionText.textContent = "No flashcards!";
+            answerText.textContent = "Add some cards above ☝️";
+            counter.textContent = `Card 0 / 0`;
+            return;
+        }
+
+        const currentCard = flashcards[currentIndex];
+        questionText.textContent = currentCard.question;
+        answerText.textContent = currentCard.answer;
+        
+        if (!showAnswer) {
+            answerText.classList.remove('show');
+        } else {
+            answerText.classList.add('show');
+        }
+
+        counter.textContent = `Card ${currentIndex + 1} / ${flashcards.length}`;
+    }
+
+    // ==================== Toggle Answer ====================
+    function toggleAnswer() {
+        if (flashcards.length === 0) return;
+        showAnswer = !showAnswer;
+        if (showAnswer) {
+            answerText.classList.add('show');
+        } else {
+            answerText.classList.remove('show');
+        }
+    }
+
+    // ==================== Navigation ====================
+    function nextCard() {
+        if (flashcards.length === 0) return;
+        currentIndex = (currentIndex + 1) % flashcards.length;
+        showAnswer = false;
+        answerText.classList.remove('show');
+        updateDisplay();
+    }
+
+    function prevCard() {
+        if (flashcards.length === 0) return;
+        currentIndex = (currentIndex - 1 + flashcards.length) % flashcards.length;
+        showAnswer = false;
+        answerText.classList.remove('show');
+        updateDisplay();
+    }
+
+    // ==================== Add Flashcard ====================
+    function addFlashcard() {
+        const newQuestion = questionInput.value.trim();
+        const newAnswer = answerInput.value.trim();
+        
+        if (newQuestion === "" || newAnswer === "") {
+            alert("❌ Please enter both question and answer!");
+            return;
+        }
+
+        flashcards.push({ question: newQuestion, answer: newAnswer });
+        questionInput.value = "";
+        answerInput.value = "";
+        
+        // Go to new card
+        currentIndex = flashcards.length - 1;
+        showAnswer = false;
+        updateDisplay();
+        alert("✅ Flashcard added successfully!");
+    }
+
+    // ==================== Edit Current Flashcard ====================
+    function editCurrentCard() {
+        if (flashcards.length === 0) {
+            alert("No cards to edit!");
+            return;
+        }
+
+        const newQuestion = questionInput.value.trim();
+        const newAnswer = answerInput.value.trim();
+
+        if (newQuestion === "" || newAnswer === "") {
+            alert("❌ Please fill both fields to edit!");
+            return;
+        }
+
+        flashcards[currentIndex] = { question: newQuestion, answer: newAnswer };
+        questionInput.value = "";
+        answerInput.value = "";
+        showAnswer = false;
+        updateDisplay();
+        alert("✏️ Flashcard updated!");
+    }
+
+    // ==================== Delete Current Flashcard ====================
+    function deleteCurrentCard() {
+        if (flashcards.length === 0) {
+            alert("No cards to delete!");
+            return;
+        }
+
+        if (confirm("⚠️ Are you sure you want to delete this flashcard?")) {
+            flashcards.splice(currentIndex, 1);
+            
+            if (flashcards.length === 0) {
+                currentIndex = 0;
+                showAnswer = false;
+                updateDisplay();
+                alert("All cards deleted! Add some new ones.");
+                return;
+            }
+            
+            if (currentIndex >= flashcards.length) {
+                currentIndex = flashcards.length - 1;
+            }
+            
+            showAnswer = false;
+            updateDisplay();
+            alert("🗑️ Flashcard deleted!");
+        }
+    }
+
+    // ==================== Load Current Card Data into Inputs (for editing) ====================
+    function loadCurrentCardToInputs() {
+        if (flashcards.length === 0) {
+            questionInput.value = "";
+            answerInput.value = "";
+            return;
+        }
+        const current = flashcards[currentIndex];
+        questionInput.value = current.question;
+        answerInput.value = current.answer;
+    }
+
+    // ==================== Event Listeners ====================
+    showAnswerBtn.addEventListener('click', toggleAnswer);
+    prevBtn.addEventListener('click', prevCard);
+    nextBtn.addEventListener('click', nextCard);
+    addBtn.addEventListener('click', addFlashcard);
+    editBtn.addEventListener('click', editCurrentCard);
+    deleteBtn.addEventListener('click', deleteCurrentCard);
+    
+    // Load current card data when navigating for easy editing
+    function syncInputsWithCurrent() {
+        if (flashcards.length > 0) {
+            questionInput.value = flashcards[currentIndex].question;
+            answerInput.value = flashcards[currentIndex].answer;
+        }
+    }
+
+    // Override navigation to also update inputs
+    const originalNext = nextCard;
+    const originalPrev = prevCard;
+    
+    window.nextCard = function() {
+        originalNext();
+        syncInputsWithCurrent();
+    };
+    
+    window.prevCard = function() {
+        originalPrev();
+        syncInputsWithCurrent();
+    };
+    
+    // Replace functions
+    nextCard = function() {
+        if (flashcards.length === 0) return;
+        currentIndex = (currentIndex + 1) % flashcards.length;
+        showAnswer = false;
+        answerText.classList.remove('show');
+        updateDisplay();
+        syncInputsWithCurrent();
+    };
+    
+    prevCard = function() {
+        if (flashcards.length === 0) return;
+        currentIndex = (currentIndex - 1 + flashcards.length) % flashcards.length;
+        showAnswer = false;
+        answerText.classList.remove('show');
+        updateDisplay();
+        syncInputsWithCurrent();
+    };
+    
+    // Update button handlers
+    document.getElementById('prevBtn').onclick = () => prevCard();
+    document.getElementById('nextBtn').onclick = () => nextCard();
+    
+    // Initial load
+    updateDisplay();
+    syncInputsWithCurrent();
+</script>
+</body>
+</html>
